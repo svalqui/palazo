@@ -62,6 +62,40 @@ def machine_list_virsh(client):
                   m._data['storage'],
                   )
 
+def machine_list_virsh_hyp_sorted(client):
+    machines_sorted = {}
+
+    for m in client.machines.list():
+        if m._data['pod']:
+            if m._data['pod']['name'] in machines_sorted:
+                machines_sorted[m._data['pod']['name']].append(m)
+            else:
+                machines_sorted[m._data['pod']['name']] = [m]
+
+    keys = sorted(machines_sorted.keys())
+
+    for k in keys:
+        for m in machines_sorted[k]:
+
+            if m.power_type == 'virsh':
+                # det = m.get_details()
+                #print (dir(m))
+                print(m.fqdn, "; ",
+                      m.osystem, "; ",
+                      m.distro_series, "; ",
+                      m.power_type, "; ",
+                      m.cpus, "; ",
+                      m.memory, "; ",
+                      m.power_state, "; ",
+                      m.ip_addresses, "; ",
+                      m.pool.name, "; ",
+                      m.status, "; ",
+                      m.zone.name, "; ",
+                      m._data['pod']['name'], "; ",
+                      m._data['storage'],
+                      )
+
+
 def none_attr():
     print("  is None")
 
@@ -99,7 +133,8 @@ def main():
     print(" select what to do: \n"
           "(a) list all machines \n"
           "(ipmi) list all ipimi machines \n"
-          "(virsh) list all virtual machine \n")
+          "(virsh) list all virtual machine \n"
+          "(virsrt1) list all virtual machines sorted by hypervisor\n")
 
     option = input("select your option: ")
 
@@ -109,6 +144,8 @@ def main():
         machine_list_ipmi(client)
     elif option == 'virsh':
         machine_list_virsh(client)
+    elif option == 'virsrt1':
+        machine_list_virsh_hyp_sorted(client)
 
 
 # Get a reference to self.
